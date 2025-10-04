@@ -1,0 +1,30 @@
+{
+  "type": "FeatureCollection",
+  "features": [
+    {
+      "type": "Feature",
+      "properties": { "nama": "RSUD Sekarwangi", "kategori": "Rumah Sakit" },
+      "geometry": { "type": "Point", "coordinates": [106.9226, -6.9222] }
+    },
+    {
+      "type": "Feature",
+      "properties": { "nama": "RS Betha Medika", "kategori": "Rumah Sakit" },
+      "geometry": { "type": "Point", "coordinates": [106.9275, -6.9230] }
+    },
+    {
+      "type": "Feature",
+      "properties": { "nama": "RS Bhayangkara Setukpa", "kategori": "Rumah Sakit" },
+      "geometry": { "type": "Point", "coordinates": [106.9404, -6.9246] }
+    },
+    {
+      "type": "Feature",
+      "properties": { "nama": "RS Ridogalih", "kategori": "Rumah Sakit" },
+      "geometry": { "type": "Point", "coordinates": [106.8888, -6.9635] }
+    },
+    {
+      "type": "Feature",
+      "properties": { "nama": "RS Hermina Sukabumi", "kategori": "Rumah Sakit" },
+      "geometry": { "type": "Point", "coordinates": [106.9400, -6.9140] }
+    }
+  ]
+}

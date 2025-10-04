@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Peta Rumah Sakit Sukabumi</title>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <!-- Leaflet CSS -->
+  <link rel="stylesheet" href="https://unpkg.com/leaflet/dist/leaflet.css" />
+
+  <style>
+    body { margin:0; padding:0; font-family: Arial, sans-serif; }
+    h3 { margin: 10px; }
+    #map1, #map2 { width: 100%; height: 50vh; margin-bottom: 20px; }
+    #geojsonBox { margin: 15px; padding: 10px; border: 1px solid #ccc; background: #f8f8f8; white-space: pre-wrap; }
+    button { margin: 15px; padding: 10px 15px; background: #0078d7; color: white; border: none; cursor: pointer; border-radius: 5px; }
+    button:hover { background: #005a9e; }
+  </style>
+</head>
+<body>
+  <h3>Peta Web Mercator (EPSG:3857)</h3>
+  <div id="map1"></div>
+
+  <h3>Peta EPSG:4326</h3>
+  <div id="map2"></div>
+
+  <h3>Data GeoJSON Rumah Sakit Sukabumi</h3>
+  <pre id="geojsonBox"></pre>
+  <button onclick="downloadGeoJSON()">Download GeoJSON</button>
+
+  <!-- Leaflet JS -->
+  <script src="https://unpkg.com/leaflet/dist/leaflet.js"></script>
+
+  <script>
+    // ======================
+    // Dataset Rumah Sakit Sukabumi
+    // ======================
+    var geojsonData = {
+      "type": "FeatureCollection",
+      "features": [
+        { "type": "Feature", "properties": { "nama": "RSUD Sekarwangi", "kategori": "Rumah Sakit" }, "geometry": { "type": "Point", "coordinates": [106.9226, -6.9222] } },
+        { "type": "Feature", "properties": { "nama": "RS Betha Medika", "kategori": "Rumah Sakit" }, "geometry": { "type": "Point", "coordinates": [106.9275, -6.9230] } },
+        { "type": "Feature", "properties": { "nama": "RS Bhayangkara Setukpa", "kategori": "Rumah Sakit" }, "geometry": { "type": "Point", "coordinates": [106.9404, -6.9246] } },
+        { "type": "Feature", "properties": { "nama": "RS Ridogalih", "kategori": "Rumah Sakit" }, "geometry": { "type": "Point", "coordinates": [106.8888, -6.9635] } },
+        { "type": "Feature", "properties": { "nama": "RS Hermina Sukabumi", "kategori": "Rumah Sakit" }, "geometry": { "type": "Point", "coordinates": [106.9400, -6.9140] } }
+      ]
+    };
+
+    // ======================
+    // Fungsi Update GeoJSON
+    // ======================
+    function updateGeoJSON() {
+      document.getElementById("geojsonBox").textContent = JSON.stringify(geojsonData, null, 2);
+      console.log("GeoJSON updated:", geojsonData);
+    }
+
+    // Fungsi Download
+    function downloadGeoJSON() {
+      var dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(geojsonData, null, 2));
+      var downloadAnchor = document.createElement("a");
+      downloadAnchor.setAttribute("href", dataStr);
+      downloadAnchor.setAttribute("download", "rumah_sakit_sukabumi.geojson");
+      document.body.appendChild(downloadAnchor);
+      downloadAnchor.click();
+      document.body.removeChild(downloadAnchor);
+    }
+
+    // ======================
+    // Fungsi Tambah Marker (otomatis dari dataset)
+    // ======================
+    function addGeoJSONMarkers(map) {
+      L.geoJSON(geojsonData, {
+        pointToLayer: function(feature, latlng) {
+          return L.marker(latlng, {draggable: true}).bindPopup(feature.properties.nama);
+        },
+        onEachFeature: function(feature, layer) {
+          // Update saat marker dipindahkan
+          layer.on('dragend', function(e) {
+            var newPos = layer.getLatLng();
+            feature.geometry.coordinates = [newPos.lng, newPos.lat];
+            updateGeoJSON();
+            alert(feature.properties.nama + "\nKoordinat baru: " + newPos.lat + ", " + newPos.lng);
+          });
+        }
+      }).addTo(map);
+    }
+
+    // ======================
+    // PETA 1: Web Mercator (EPSG:3857)
+    // ======================
+    var map1 = L.map('map1').setView([-6.9222, 106.9226], 13);
+    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19 }).addTo(map1);
+    addGeoJSONMarkers(map1);
+
+    // ======================
+    // PETA 2: EPSG:4326 (pakai WMS)
+    // ======================
+    var map2 = L.map('map2', {
+      crs: L.CRS.EPSG4326,
+      center: [-6.9222, 106.9226],
+      zoom: 12
+    });
+
+    L.tileLayer.wms("https://ows.terrestris.de/osm/service?", {
+      layers: "OSM-WMS",
+      format: "image/png",
+      transparent: false,
+      version: "1.1.1",
+      crs: L.CRS.EPSG4326
+    }).addTo(map2);
+    addGeoJSONMarkers(map2);
+
+    // Update pertama kali
+    updateGeoJSON();
+  </script>
+</body>
+</html>
